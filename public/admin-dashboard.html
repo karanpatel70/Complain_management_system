@@ -734,14 +734,6 @@
         </div>
     </div>
 
-    <!-- Add modal for image preview -->
-    <div class="modal" id="imageModal">
-        <div class="modal-close" onclick="closeModal()">×</div>
-        <div class="modal-content">
-            <img id="modalImage" src="" alt="Complaint Image">
-        </div>
-    </div>
-
     <script>
         // Check authentication
         async function checkAuth() {
@@ -866,11 +858,6 @@
                             <span class="status ${complaint.status}">${complaint.status}</span>
                         </div>
                         <div class="complaint-description">${complaint.description}</div>
-                        ${complaint.image ? `
-                            <div class="complaint-image">
-                                <img src="/uploads/${complaint.image}" alt="Complaint Image" onclick="openModal('/uploads/${complaint.image}')">
-                            </div>
-                        ` : ''}
                         <div class="replies-section">
                             ${complaint.replies && complaint.replies.length > 0 ? `
                                 <h4>Admin Replies</h4>
@@ -1009,33 +996,6 @@
             }
         });
 
-        // Image modal functions
-        function openModal(imageSrc) {
-            const modal = document.getElementById('imageModal');
-            const modalImage = document.getElementById('modalImage');
-            modalImage.src = imageSrc;
-            modal.classList.add('active');
-            
-            // Close modal when clicking outside the image
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    closeModal();
-                }
-            });
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('imageModal');
-            modal.classList.remove('active');
-        }
-
-        // Close modal with escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeModal();
-            }
-        });
-
         // Category filter functionality
         const categoryFilter = document.getElementById('category-filter');
         categoryFilter.addEventListener('change', () => {
@@ -1087,5 +1047,4 @@
         loadComplaints();
     </script>
 </body>
-</html> 
 </html> 

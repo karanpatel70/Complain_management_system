@@ -490,16 +490,7 @@
                         <textarea id="description" class="form-textarea" required placeholder="Describe your complaint in detail"></textarea>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Attachment (Optional)</label>
-                        <div class="file-input-wrapper">
-                            <label class="file-input-label">
-                                <i class="fas fa-cloud-upload-alt"></i>
-                                <span>Choose a file</span>
-                                <input type="file" class="file-input" id="attachment" accept="image/*">
-                            </label>
-                        </div>
-                    </div>
+                    <!-- Removed file input group -->
 
                     <button type="submit" class="submit-btn">
                         <i class="fas fa-paper-plane"></i>
@@ -517,13 +508,13 @@
         </main>
     </div>
 
-    <!-- Image Preview Modal -->
-    <div class="modal" id="imageModal">
+    <!-- Image Preview Modal - REMOVED -->
+    <!-- <div class="modal" id="imageModal">
         <span class="modal-close" onclick="closeModal()">&times;</span>
         <div class="modal-content">
             <img id="modalImage" src="" alt="Complaint Image">
         </div>
-    </div>
+    </div> -->
 
     <script>
         // Check authentication
@@ -564,15 +555,23 @@
             formData.append('category', document.getElementById('category').value);
             formData.append('description', document.getElementById('description').value);
             
-            const attachment = document.getElementById('attachment').files[0];
-            if (attachment) {
-                formData.append('image', attachment);
-            }
+            // const attachment = document.getElementById('attachment').files[0]; // Removed attachment handling
+            // if (attachment) {
+            //     formData.append('image', attachment);
+            // }
 
             try {
                 const response = await fetch('/api/complaints', {
                     method: 'POST',
-                    body: formData
+                    // body: formData // Changed to JSON.stringify
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        subject: document.getElementById('subject').value,
+                        category: document.getElementById('category').value,
+                        description: document.getElementById('description').value
+                    })
                 });
 
                 if (response.ok) {
@@ -610,11 +609,7 @@
                             <span><i class="fas fa-tag"></i> ${complaint.category}</span>
                         </div>
                         <div class="complaint-content">${complaint.description}</div>
-                        ${complaint.image ? `
-                            <div class="complaint-image">
-                                <img src="/uploads/${complaint.image}" alt="Complaint Image" onclick="openModal('/uploads/${complaint.image}')">
-                            </div>
-                        ` : ''}
+                        ${'' /* Removed image display */}
                         ${complaint.replies && complaint.replies.length > 0 ? `
                             <div class="replies-section">
                                 <h4>Admin Replies</h4>
@@ -649,18 +644,18 @@
             return new Date(dateString).toLocaleDateString('en-US', options);
         }
 
-        // Modal functions
-        function openModal(imageSrc) {
-            const modal = document.getElementById('imageModal');
-            const modalImage = document.getElementById('modalImage');
-            modalImage.src = imageSrc;
-            modal.classList.add('active');
-        }
+        // Modal functions - REMOVED
+        // function openModal(imageSrc) {
+        //     const modal = document.getElementById('imageModal');
+        //     const modalImage = document.getElementById('modalImage');
+        //     modalImage.src = imageSrc;
+        //     modal.classList.add('active');
+        // }
 
-        function closeModal() {
-            const modal = document.getElementById('imageModal');
-            modal.classList.remove('active');
-        }
+        // function closeModal() {
+        //     const modal = document.getElementById('imageModal');
+        //     modal.classList.remove('active');
+        // }
 
         // Logout function
         async function logout() {
@@ -672,25 +667,25 @@
             }
         }
 
-        // Close modal when clicking outside
-        document.getElementById('imageModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeModal();
-            }
-        });
+        // Close modal when clicking outside - REMOVED
+        // document.getElementById('imageModal').addEventListener('click', function(e) {
+        //     if (e.target === this) {
+        //         closeModal();
+        //     }
+        // });
 
-        // Close modal with escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeModal();
-            }
-        });
+        // Close modal with escape key - REMOVED
+        // document.addEventListener('keydown', function(e) {
+        //     if (e.key === 'Escape') {
+        //         closeModal();
+        //     }
+        // });
 
-        // Update file input label
-        document.getElementById('attachment').addEventListener('change', function(e) {
-            const fileName = e.target.files[0]?.name || 'Choose a file';
-            e.target.parentElement.querySelector('span').textContent = fileName;
-        });
+        // Update file input label - REMOVED
+        // document.getElementById('attachment').addEventListener('change', function(e) {
+        //     const fileName = e.target.files[0]?.name || 'Choose a file';
+        //     e.target.parentElement.querySelector('span').textContent = fileName;
+        // });
 
         // Initial load
         checkAuth();

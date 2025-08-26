@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cookieParser = require('cookie-parser');
 const path = require('path');
-const multer = require('multer');
+// const multer = require('multer'); // Removed multer import
 const fs = require('fs');
 require('dotenv').config();
 
@@ -15,38 +15,38 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static('public'));
-app.use('/uploads', express.static('uploads')); // Serve uploaded files
+// app.use('/uploads', express.static('uploads')); // Removed serving uploaded files
 
-// Configure multer for image upload
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'uploads/');
-    },
-    filename: function (req, file, cb) {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + path.extname(file.originalname));
-    }
-});
+// Configure multer for image upload - REMOVED
+// const storage = multer.diskStorage({
+//     destination: function (req, file, cb) {
+//         cb(null, 'uploads/');
+//     },
+//     filename: function (req, file, cb) {
+//         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+//         cb(null, uniqueSuffix + path.extname(file.originalname));
+//     }
+// });
 
-const fileFilter = (req, file, cb) => {
-    // Accept only image files
-    if (file.mimetype.startsWith('image/')) {
-        cb(null, true);
-    } else {
-        cb(new Error('Not an image! Please upload an image.'), false);
-    }
-};
+// const fileFilter = (req, file, cb) => {
+//     // Accept only image files
+//     if (file.mimetype.startsWith('image/')) {
+//         cb(null, true);
+//     } else {
+//         cb(new Error('Not an image! Please upload an image.'), false);
+//     }
+// };
 
-const upload = multer({
-    storage: storage,
-    fileFilter: fileFilter,
-    limits: {
-        fileSize: 5 * 1024 * 1024 // 5MB limit
-    }
-});
+// const upload = multer({
+//     storage: storage,
+//     fileFilter: fileFilter,
+//     limits: {
+//         fileSize: 5 * 1024 * 1024 // 5MB limit
+//     }
+// });
 
 // MongoDB Connection
-mongoose.connect('mongodb://localhost:27017/complaint-system', {
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/complaint-system', {
     useNewUrlParser: true,
     useUnifiedTopology: true
 })
@@ -68,7 +68,7 @@ const complaintSchema = new mongoose.Schema({
     subject: { type: String, required: true },
     description: { type: String, required: true },
     category: { type: String, required: true, enum: ['Technical', 'Billing', 'Service', 'Product', 'Other'] },
-    image: { type: String },
+    // image: { type: String }, // Removed image field
     status: { type: String, enum: ['pending', 'resolved'], default: 'pending' },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     username: { type: String, required: true },
@@ -90,7 +90,7 @@ const authenticateUser = async (req, res, next) => {
             return res.status(401).json({ message: 'Authentication required' });
         }
 
-        const decoded = jwt.verify(token, 'your-secret-key');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
         const user = await User.findById(decoded.userId);
         
         if (!user) {
@@ -152,7 +152,7 @@ app.post('/api/login', async (req, res) => {
         // Create token
         const token = jwt.sign(
             { userId: user._id, role: user.role },
-            'your-secret-key',
+            process.env.JWT_SECRET || 'your-secret-key',
             { expiresIn: '24h' }
         );
 
@@ -177,14 +177,14 @@ app.get('/api/logout', (req, res) => {
 });
 
 // Complaint Routes
-app.post('/api/complaints', authenticateUser, upload.single('image'), async (req, res) => {
+app.post('/api/complaints', authenticateUser, /* upload.single('image'), */ async (req, res) => {
     try {
         const { subject, description, category } = req.body;
         const complaint = new Complaint({
             subject,
             description,
             category,
-            image: req.file ? req.file.filename : null,
+            // image: req.file ? req.file.filename : null, // Removed image assignment
             userId: req.user._id,
             username: req.user.username
         });
@@ -288,22 +288,22 @@ app.delete('/api/admin/complaints/:id', authenticateUser, async (req, res) => {
             return res.status(403).json({ message: 'Access denied' });
         }
         
-        // First find the complaint to get the image filename
+        // First find the complaint to get the image filename - REMOVED
         const complaint = await Complaint.findById(req.params.id);
         if (!complaint) {
             return res.status(404).json({ message: 'Complaint not found' });
         }
 
-        // If there's an image, delete it from the uploads folder
-        if (complaint.image) {
-            const imagePath = path.join(__dirname, 'uploads', complaint.image);
-            try {
-                fs.unlinkSync(imagePath);
-            } catch (err) {
-                console.error('Error deleting image file:', err);
-                // Continue with complaint deletion even if image deletion fails
-            }
-        }
+        // If there's an image, delete it from the uploads folder - REMOVED
+        // if (complaint.image) {
+        //     const imagePath = path.join(__dirname, 'uploads', complaint.image);
+        //     try {
+        //         fs.unlinkSync(imagePath);
+        //     } catch (err) {
+        //         console.error('Error deleting image file:', err);
+        //         // Continue with complaint deletion even if image deletion fails
+        //     }
+        // }
 
         // Delete the complaint from database
         await Complaint.findByIdAndDelete(req.params.id);
@@ -359,18 +359,20 @@ app.get('*', (req, res, next) => {
     }
 });
 
-// Error handling middleware for multer
-app.use((error, req, res, next) => {
-    if (error instanceof multer.MulterError) {
-        if (error.code === 'LIMIT_FILE_SIZE') {
-            return res.status(400).json({ message: 'File is too large. Maximum size is 5MB.' });
-        }
-        return res.status(400).json({ message: error.message });
-    }
-    next(error);
-});
+// Error handling middleware for multer - REMOVED
+// app.use((error, req, res, next) => {
+//     if (error instanceof multer.MulterError) {
+//         if (error.code === 'LIMIT_FILE_SIZE') {
+//             return res.status(400).json({ message: 'File is too large. Maximum size is 5MB.' });
+//         }
+//         return res.status(400).json({ message: error.message });
+//     }
+//     next(error);
+// });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
-}); 
+});
+
+module.exports = app; // Export the Express app 
